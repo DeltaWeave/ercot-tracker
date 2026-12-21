@@ -1,4 +1,4 @@
-const cacheName='presignal-mobile-1',root=new URL('./',self.location.href).href;
+const cacheName='presignal-mobile-2',root=new URL('./',self.location.href).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
  await cache.addAll(['./app.webmanifest','./192.png','./512.png','./maskable.png']);
@@ -28,3 +28,9 @@ self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil
  for(const w of await clients.matchAll({type:'window'}))if(w.url.startsWith(root)){await w.focus();w.postMessage('alerts');return}
  await clients.openWindow(root+'?alerts=1')
 })())});
+
+self.addEventListener('push',event=>event.waitUntil((async()=>{
+ await self.registration.showNotification('Presignal',{body:'Check your watchlist alerts.',tag:'presignal',renotify:true,icon:root+'192.png'});
+ const tabs=await clients.matchAll({type:'window'});
+ for(const tab of tabs)if(tab.url.startsWith(root))tab.postMessage('published')
+})()));
