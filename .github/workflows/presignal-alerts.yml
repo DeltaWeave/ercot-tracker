@@ -1,0 +1,16 @@
+name: Presignal device alerts
+on:
+  push:
+    branches: [gh-pages]
+    paths: ['index.html']
+permissions: {}
+jobs:
+  notify:
+    if: startsWith(github.event.head_commit.message, 'Presignal alert') || startsWith(github.event.head_commit.message, 'Presignal push check')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify published revision and notify registered devices
+        run: |
+          curl --fail-with-body --retry 4 --retry-all-errors --retry-delay 15 --max-time 30 --silent --show-error \
+            --data "$GITHUB_SHA" 'https://presignal-watchlist-73c1.shahmoon-zulkurnan.chatgpt.site/dispatch'
